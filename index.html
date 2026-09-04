@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Create a clean, print-ready invoice with auto-calculated line items, tax and totals — offline, no backend, print or save as PDF straight from your browser.">
+  <title>Invoice Generator — Web Utility Suite</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar container no-print">
+    <a class="brand" href="https://github.com/kasapdev" aria-label="Back to kasapdev tools">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+          <path d="M14 2v5h5M9 13h6M9 17h4"/>
+        </svg>
+      </span>
+      <span class="col" style="gap:0">
+        <span>Invoice Generator</span>
+        <span class="sub">Web Utility Suite</span>
+      </span>
+    </a>
+    <span class="spacer"></span>
+
+    <span id="statusBadge" class="badge badge--info" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span><span id="statusText">Draft</span>
+    </span>
+
+    <button class="btn btn--icon" data-shortcut-help title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
+      </svg>
+    </button>
+    <button class="btn btn--icon" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Toolbar -->
+    <section class="panel toolbar-panel fade-in no-print" aria-label="Toolbar">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="btnPrint" class="btn btn--primary" title="Print / Save as PDF (Ctrl/Cmd+P)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
+            Print / Save as PDF
+          </button>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnSaveDraft" class="btn btn--sm">Save draft</button>
+          <button id="btnLoadDraft" class="btn btn--sm">Load draft</button>
+          <button id="btnNewInvoice" class="btn btn--sm btn--ghost">New invoice</button>
+        </div>
+        <span class="spacer hide-sm"></span>
+        <div class="toolbar-group">
+          <div class="field-inline">
+            <label for="fCurrency">Currency</label>
+            <select id="fCurrency">
+              <option value="$">$ USD</option>
+              <option value="€">€ EUR</option>
+              <option value="£">£ GBP</option>
+              <option value="₺">₺ TRY</option>
+              <option value="¥">¥ JPY</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout rise">
+      <!-- Form -->
+      <section class="col gap-6 no-print">
+        <div class="panel">
+          <h2 class="pane-title">Your business (seller)</h2>
+          <div class="grid grid-2">
+            <div class="field"><label for="sName">Business name</label><input type="text" id="sName" placeholder="Acme Studio LLC"></div>
+            <div class="field"><label for="sEmail">Email</label><input type="text" id="sEmail" placeholder="billing@acmestudio.com"></div>
+            <div class="field grid-span-2"><label for="sAddress">Address</label><textarea id="sAddress" rows="2" placeholder="123 Market St, Suite 400&#10;San Francisco, CA 94103"></textarea></div>
+            <div class="field"><label for="sPhone">Phone</label><input type="text" id="sPhone" placeholder="+1 555 010 2020"></div>
+            <div class="field"><label for="sTaxId">Tax / VAT ID</label><input type="text" id="sTaxId" placeholder="US-123456789"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="pane-title">Bill to (buyer)</h2>
+          <div class="grid grid-2">
+            <div class="field"><label for="bName">Client name</label><input type="text" id="bName" placeholder="Globex Corporation"></div>
+            <div class="field"><label for="bEmail">Email</label><input type="text" id="bEmail" placeholder="ap@globex.com"></div>
+            <div class="field grid-span-2"><label for="bAddress">Address</label><textarea id="bAddress" rows="2" placeholder="900 Industrial Way&#10;Austin, TX 73301"></textarea></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="pane-title">Invoice details</h2>
+          <div class="grid grid-3">
+            <div class="field"><label for="fNumber">Invoice #</label><input type="text" id="fNumber" placeholder="INV-1001"></div>
+            <div class="field"><label for="fDate">Invoice date</label><input type="date" id="fDate"></div>
+            <div class="field"><label for="fDue">Due date</label><input type="date" id="fDue"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="row between center" style="margin-bottom:var(--space-4)">
+            <h2 class="pane-title" style="margin:0">Line items</h2>
+            <button id="btnAddItem" class="btn btn--sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add item
+            </button>
+          </div>
+          <div id="itemsForm" class="items-form"></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="pane-title">Notes / payment terms</h2>
+          <div class="field"><textarea id="fNotes" rows="3" placeholder="Payment due within 14 days. Thank you for your business!"></textarea></div>
+        </div>
+      </section>
+
+      <!-- Invoice preview / print document -->
+      <section class="invoice-wrap">
+        <div id="invoiceDoc" class="invoice-doc panel">
+          <div class="inv-head">
+            <div class="inv-seller">
+              <div id="pSellerName" class="inv-biz-name">Your business name</div>
+              <div id="pSellerAddress" class="inv-muted"></div>
+              <div id="pSellerContact" class="inv-muted"></div>
+            </div>
+            <div class="inv-meta">
+              <div class="inv-title">INVOICE</div>
+              <div class="inv-meta-row"><span>Invoice #</span><span id="pNumber">—</span></div>
+              <div class="inv-meta-row"><span>Date</span><span id="pDate">—</span></div>
+              <div class="inv-meta-row"><span>Due</span><span id="pDue">—</span></div>
+            </div>
+          </div>
+
+          <div class="inv-parties">
+            <div>
+              <div class="inv-label">Bill to</div>
+              <div id="pBuyerName" class="inv-party-name">—</div>
+              <div id="pBuyerAddress" class="inv-muted"></div>
+              <div id="pBuyerContact" class="inv-muted"></div>
+            </div>
+          </div>
+
+          <table class="inv-table">
+            <thead>
+              <tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Tax %</th><th class="num">Amount</th></tr>
+            </thead>
+            <tbody id="pItemsBody"></tbody>
+          </table>
+
+          <div class="inv-totals">
+            <div class="inv-totals-row"><span>Subtotal</span><span id="pSubtotal">—</span></div>
+            <div class="inv-totals-row"><span>Tax</span><span id="pTax">—</span></div>
+            <div class="inv-totals-row inv-total-grand"><span>Total</span><span id="pTotal">—</span></div>
+          </div>
+
+          <div id="pNotesWrap" class="inv-notes">
+            <div class="inv-label">Notes</div>
+            <div id="pNotes"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer container no-print">
+    Part of the <a href="https://github.com/kasapdev">kasapdev</a> tools · MIT Licensed
+  </footer>
+
+  <!-- Shortcuts help modal -->
+  <div id="helpBackdrop" class="modal-backdrop no-print" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="row between center" style="margin-bottom:var(--space-4)">
+        <h3 id="helpTitle" style="margin:0">Keyboard shortcuts</h3>
+        <button id="helpClose" class="btn btn--icon btn--ghost" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <table class="shortcut-table">
+        <tbody id="shortcutRows"></tbody>
+      </table>
+      <p class="muted" style="margin:var(--space-4) 0 0;font-size:13px">Tip: <kbd>mod</kbd> means <kbd>Ctrl</kbd> on Windows/Linux and <kbd>⌘</kbd> on macOS.</p>
+    </div>
+  </div>
+
+  <!-- Line item row template -->
+  <template id="itemRowTpl">
+    <div class="item-row" data-item-row>
+      <div class="field item-desc"><label class="sr-only">Description</label><input type="text" data-field="desc" placeholder="Design services"></div>
+      <div class="field item-qty"><label class="sr-only">Qty</label><input type="number" data-field="qty" value="1" min="0" step="any"></div>
+      <div class="field item-price"><label class="sr-only">Unit price</label><input type="number" data-field="price" value="0" min="0" step="0.01"></div>
+      <div class="field item-tax"><label class="sr-only">Tax %</label><input type="number" data-field="tax" value="0" min="0" step="0.01"></div>
+      <div class="item-amount mono" data-item-amount>$0.00</div>
+      <button type="button" class="btn btn--icon btn--ghost item-remove" data-item-remove aria-label="Remove line item" title="Remove line item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>
+  </template>
+
+  <script src="assets/js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

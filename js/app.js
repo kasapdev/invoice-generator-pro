@@ -79,7 +79,11 @@
   }
 
   function ensureAtLeastOneRow() {
-    if (itemsForm.children.length === 0) addItemRow();
+    // Explicit qty:0 (not addItemRow's own qty:1 default) so this placeholder
+    // matches renderPreview()'s "no real items yet" check below — otherwise,
+    // after deleting every row, editing any other field on the form makes a
+    // phantom "Untitled item" line reappear instead of the empty-state message.
+    if (itemsForm.children.length === 0) addItemRow({ desc: '', qty: 0, price: 0, tax: 0 });
   }
 
   function num(v) {
